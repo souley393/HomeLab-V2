@@ -19,7 +19,7 @@ DC01 started with `Unidentified network / Public` instead of recognizing its `la
 | Recovery script on DC01 | `C:\LabScripts\DC01-NetworkRecovery.ps1` |
 | Recovery log on DC01 | `C:\LabScripts\NetworkRecovery.log` |
 
-This case study documents the existing lab configuration; it is not a general DNS or gateway configuration recommendation.
+This case study documents the existing lab configuration, it is not a general DNS or gateway configuration recommendation.
 
 ## Problem and investigation
 
