@@ -2,7 +2,7 @@
 
 I'm rebuilding my home lab to get more comfortable working with Windows networks, security logs, and the kind of investigations a SOC analyst handles. Studying for Security+ gave me a foundation, but I wanted to test things myself instead of just reading about them.
 
-The plan is to build a small Active Directory environment in VMware, send Windows logs to a SIEM, and eventually test whether I can spot activity coming from my own Kali VM. This is a work in progress. I'm keeping notes as I go, including problems I run into.
+I built a Windows domain in VMware and connected a Windows endpoint to Wazuh. My first monitoring test followed one HTTPS connection from a Sysmon event to a Wazuh alert. I’m documenting the checks and troubleshooting behind each result.
 
 ## Current progress
 
@@ -14,28 +14,36 @@ Read my [Phase 1 notes](docs/01-networking-and-dc01.md).
 
 [Domain Controller notes](docs/02-active-directory-domain-controller.md) · [OU structure and verification](docs/03-active-directory-ou-structure.md) · [RBAC and Event 4724 case study](case-studies/ad-rbac-delegated-password-reset.md) · [DFSR warning case study](case-studies/dfsr-initialization-warning.md)
 
+### Phase 3 — Windows client and Group Policy
+
+I joined WinClient-LAB to the domain and verified domain sign-in. When the client failed a ping test, I checked its network profile and scoped a Windows Firewall rule to the domain controller. The ping succeeded after the change. I also configured password, account lockout and audit policies.
+
+### Phase 4.1A — From a network connection to a Wazuh alert
+
+I installed Wazuh on Ubuntu Server, enrolled one Windows endpoint and confirmed that its logs reached the dashboard.
+
+1. I made a test HTTPS connection from the Windows client to the dashboard.
+2. I located Sysmon Event ID 3 and checked the source, destination and TCP port 443.
+3. I verified that my custom Wazuh rule matched the connection and generated a validation alert.
+
+This test verified the path from endpoint logging to alert generation. Detecting suspicious activity will require separate tests.
+
 ## Lab layout
 
-| Machine | Planned address | Purpose |
-| --- | --- | --- |
-| DC01 — Windows Server 2022 | `192.168.217.10` | Domain controller and DNS |
-| Windows client | `192.168.217.20` | Domain-joined endpoint |
-| Ubuntu Server | `192.168.217.30` | Planned Wazuh SIEM |
-| Kali Linux | `192.168.217.40` | Authorized test machine |
+| Virtual machine | Role |
+| --- | --- |
+| DC01, Windows Server 2022 | Active Directory Domain Services, DNS and Group Policy |
+| WinClient-LAB | Domain-joined Windows endpoint running Sysmon and the Wazuh agent |
+| Ubuntu Server | Wazuh manager, indexer and dashboard |
+| Kali Linux | Controlled security exercises |
 
-The Windows Server address is shown in my setup evidence. Other addresses are the intended layout and **not yet verified as configured**.
-
-VMnet1 uses `192.168.217.0/24` for host-only connectivity. I'll use NAT only when updates or downloads are needed, rather than bridging the lab to my everyday network.
+The VMs communicate over a host-only VMware network. I use NAT for downloads and updates.
 
 ## What's next
 
-- Finish remaining DC health checks and confirm the DFSREvent warning has cleared.
-- Expand the existing user and group configuration as new lab scenarios require.
-- Join the Windows client and configure Group Policy and useful audit events.
-- Set up Wazuh on Ubuntu and bring in endpoint logs.
-- Run controlled tests and document the alerts, evidence, and anything I missed.
-
-I'll mark steps complete when I've verified them, not just when I've attempted them.
+- Recheck the historical DFSR warning and record the result.
+- Add domain controller logs to Wazuh and validate collection.
+- Test failed logons, account lockouts and service installations. Document expected events, observed alerts and detection gaps.
 
 ## Portfolio
 
